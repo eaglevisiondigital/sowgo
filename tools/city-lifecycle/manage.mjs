@@ -14,13 +14,17 @@ const url = new URL(city.familyUrl);
 if (url.protocol !== 'https:' || url.toString() === city.volunteerUrl || /[\s#]/.test(url.toString())) {
   throw new Error('A distinct HTTPS family registration URL is required.');
 }
+const goPath = city.goPath;
+if (goPath !== undefined && (typeof goPath !== 'string' || !/^\/[a-z0-9-]+\/$/.test(goPath))) {
+  throw new Error('The goPath must be a single local path with a trailing slash.');
+}
 if (action === 'redirects') {
   if (!evidencePath) throw new Error('Visitor acceptance evidence is required before generating redirects.');
   const evidence = JSON.parse(readFileSync(evidencePath, 'utf8'));
   if (evidence.familyUrl !== url.toString() || !evidence.accepted || !evidence.confirmation || !evidence.relationshipReference || evidence.accountsCreated !== 0) {
     throw new Error('Evidence must show confirmation and a campaign relationship with zero accounts created.');
   }
-  process.stdout.write(retarget(readFileSync(new URL('../../public/_redirects', import.meta.url), 'utf8'), url.toString()));
+  process.stdout.write(retarget(readFileSync(new URL('../../public/_redirects', import.meta.url), 'utf8'), url.toString(), goPath));
 } else {
   const file = new URL('./' + action + '.sql', import.meta.url);
   const input = "convert_from(decode('" + Buffer.from(JSON.stringify(city)).toString('hex') + "', 'hex'), 'UTF8')";

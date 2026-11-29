@@ -60,8 +60,8 @@ isolation check. An organization administrator can legitimately see both.
    and use its output to update [public/_redirects](../public/_redirects).
    The printed QR always encodes `https://sowgo.org/register`. Its temporary
    redirect must target the next outreach’s family form. Keep `/registration`
-   aligned and check the `/go` requirement for the event. The Minden rollout
-   explicitly uses the family form for both `/register` and `/go`.
+   aligned. Set `goPath` when the event uses a separate local landing page.
+   Minden uses `/minden/` for `/go` and the family form for `/register`.
 6. Publish the routing change through the existing `sowgosite` project
    `690f7d62-e122-4c3e-8bb9-617f81b29847`. Retain the previous route and
    deployment. Run the checklist again after publication. On a failed

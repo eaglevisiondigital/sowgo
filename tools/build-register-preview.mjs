@@ -2,9 +2,8 @@ import {cp, readFile, writeFile, rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 
-export const holdingRoutes = Object.freeze({
-  '/go': '/next-steps/',
-  '/go/': '/next-steps/',
+const familyUrl = 'https://championlifefwb.com/outreach-register.html?campaign=minden-2026';
+const holdingRoutes = Object.freeze({
   '/register': '/minden/attendee-info/',
   '/register/': '/minden/attendee-info/',
   '/registration': '/minden/attendee-info/',
@@ -12,12 +11,18 @@ export const holdingRoutes = Object.freeze({
 });
 export function previewRedirects(source, context) {
   if (!['deploy-preview', 'branch-deploy'].includes(context)) throw Error('Preview context required');
-  const rules = source.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#')).map(line => line.split(/\s+/));
-  for (const [from, destination] of Object.entries(holdingRoutes)) {
+  const lines = source.split(/\r?\n/);
+  const rules = lines.map(line => line.trim()).filter(line => line && !line.startsWith('#')).map(line => line.split(/\s+/));
+  const destinations = {'/go': '/minden/', '/go/': '/minden/'};
+  for (const from of Object.keys(holdingRoutes)) destinations[from] = familyUrl;
+  for (const [from, destination] of Object.entries(destinations)) {
     const matches = rules.filter(rule => rule[0] === from);
-    if (matches.length !== 1 || matches[0].length !== 3 || matches[0][1] !== destination || matches[0][2] !== '302!') throw Error(`Unexpected or missing holding route: ${from}`);
+    if (matches.length !== 1 || matches[0].length !== 3 || matches[0][1] !== destination || matches[0][2] !== '302!') throw Error(`Unexpected or missing outreach route: ${from}`);
   }
-  return source;
+  return lines.map(line => {
+    const [from] = line.trim().split(/\s+/);
+    return Object.hasOwn(holdingRoutes, from) ? `${from}  ${holdingRoutes[from]}  302!` : line;
+  }).join('\n');
 }
 
 export async function buildPreview(root, context) {

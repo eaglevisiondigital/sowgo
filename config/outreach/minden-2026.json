@@ -13,6 +13,7 @@
   "registrationStart": "2026-12-19T11:00:00-06:00",
   "familyUrl": "https://championlifefwb.com/outreach-register.html?campaign=minden-2026",
   "volunteerUrl": "https://championlifefwb.com/minden-serve",
+  "goPath": "/minden/",
   "registration": {
     "address_required": true,
     "structured_address": true,

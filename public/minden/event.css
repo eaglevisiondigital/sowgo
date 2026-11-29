@@ -1,0 +1,39 @@
+.event-page {
+  max-width: 800px;
+  padding-block: 32px 56px;
+}
+
+.event-logo {
+  width: 210px;
+  margin-bottom: 42px;
+}
+
+.event-page h1 {
+  font-size: clamp(36px, 7vw, 62px);
+  margin: 12px 0 20px;
+}
+
+.event-page h2 {
+  font-size: 26px;
+  letter-spacing: -.025em;
+  margin-bottom: 12px;
+}
+
+.event-page p + p { margin-top: 14px; }
+
+.event-page .event-card {
+  margin-top: 28px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--pale);
+}
+
+.event-page .actions { margin-top: 24px; }
+.event-page footer { margin-top: 34px; font-size: 14px; }
+
+@media (max-width: 600px) {
+  .event-page { width: calc(100% - 32px); }
+  .event-page .event-card { padding: 22px; }
+  .event-page .actions .button { width: 100%; }
+}

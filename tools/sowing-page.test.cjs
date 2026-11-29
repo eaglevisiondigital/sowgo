@@ -30,7 +30,12 @@ const current=JSON.parse(JSON.stringify(home.window.SOWGO_CONFIG));const origina
 check(home.window.SOWGO_CONFIG.partnerUrl==='/partner/','partnership remains on SowGo');
 check(home.window.document.querySelectorAll('a[href="/partner/"]').length===5,'all partnership CTAs use the same-site form');
 check(!home.window.document.querySelector('a[href="/partner/"][target="_blank"]'),'same-site partnership has normal navigation');
-check(read('public/_redirects')===execFileSync('git',['show',base+':public/_redirects'],{cwd:root,encoding:'utf8'}),'QR and attendee registration redirects unchanged');
+const qrPaths = new Set(['/go', '/go/', '/register', '/register/', '/registration', '/registration/']);
+const unrelatedRoutes = source => source.split(/\r?\n/).map(line => line.trim())
+ .filter(line => line && !line.startsWith('#') && !qrPaths.has(line.split(/\s+/)[0]));
+assert.deepEqual(unrelatedRoutes(read('public/_redirects')),
+ unrelatedRoutes(execFileSync('git',['show',base+':public/_redirects'],{cwd:root,encoding:'utf8'})));
+checks++;
 for(const query of ['', '?outreach=minden-2026','?outreach=unknown','?outreach=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E','?outreach=https%3A%2F%2Fevil.example']){
  const page=setup('public/sow/index.html','https://sowgo.org/sow/'+query);const w=page.window;w.eval(read('public/sow/sow.js'));
  check(w.document.querySelector('iframe').src===provider,'provider source fixed for '+query);

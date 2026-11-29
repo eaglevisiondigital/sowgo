@@ -5,6 +5,37 @@ Production project `exdocjbmylgxssanymjk`, organization `sowgo`
 (`d26b8337-d215-42d3-ac3b-c771f7f07db7`), public slug `minden-2026`.
 Use the [city setup runbook](OUTREACH-SETUP-RUNBOOK.md) for the management and access paths.
 
+## Round 2
+
+Production readback confirmed the host organization binding to Living Word
+Church of Minden, canonical campaign revision 3, and registration settings
+revision 2. The City's host organization has zero affiliations and zero staff
+permissions, and the campaign has zero active assignments. The host's church
+name comes from the [owner decision](https://github.com/eaglevisiondigital/championlife/pull/149#issuecomment-6991404083).
+
+Attendee waiver `2402b492-ba03-48b2-ac34-ca45e6a9530e`, version 1, was published
+with one audit record. Database equality checks confirmed the Huntsville
+liability and media text after the approved local church/city and event date
+substitutions. Media consent and initials remain required. Settings revision 2
+stores the host, guardian and drawing instructions. A rollback-only anonymous
+RPC check loaded that exact waiver, the Family Fun Day name and Victory Park
+under the intended open settings. The live RPC still returns
+`P0001 Registration unavailable`. The current public form uses the venue
+name as the host and shows a different consent workflow for Minden, so public
+intake stayed disabled.
+
+The [hosted GET evidence](https://github.com/eaglevisiondigital/championlife/actions/runs/46269918706/job/141368290725)
+showed `/register` → `/minden/attendee-info/`, `/go` → `/next-steps/`, and
+`/minden/` returning HTTP 404. The route candidate is unpublished. Volunteer
+intake is enabled, the live form returned HTTP 200, and the database shows
+12 historical applications with 12 provider-accepted receipts. No new
+volunteer application was recorded on November 29 in that check.
+
+Missing staff input: the verified account identity and approved scope for the
+Minden host pastor/coordinator.
+
+## Initial staging
+
 | Stored field | Before | After running `stage` on November 29, 2026 |
 | --- | --- | --- |
 | City, state, country, timezone | Minden, LA, US, America/Chicago | Minden, LA, US, America/Chicago |
