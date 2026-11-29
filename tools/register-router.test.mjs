@@ -11,15 +11,11 @@ const text = readFileSync(new URL('_redirects', publicRoot), 'utf8');
 const rules = text.split('\n').filter(line => line.trim() && !line.trim().startsWith('#')).map(line => line.trim().split(/\s+/));
 const attendeeRoutes = ['/register', '/register/', '/registration', '/registration/'];
 const resourceRoutes = ['/go', '/go/'];
-for (const from of attendeeRoutes) {
+const familyDestination = 'https://championlifefwb.com/outreach-register.html?campaign=minden-2026';
+for (const from of [...attendeeRoutes, ...resourceRoutes]) {
   const matches = rules.filter(rule => rule[0] === from);
   assert.equal(matches.length, 1);
-  assert.deepEqual(matches[0], [from, '/minden/attendee-info/', '302!']);
-}
-for (const from of resourceRoutes) {
-  const matches = rules.filter(rule => rule[0] === from);
-  assert.equal(matches.length, 1);
-  assert.deepEqual(matches[0], [from, '/next-steps/', '302!']);
+  assert.deepEqual(matches[0], [from, familyDestination, '302!']);
 }
 assert.equal(rules.length, 6);
 assert(!text.includes('301') && !text.includes('*'));
@@ -46,12 +42,16 @@ for (const page of [attendee, resources]) {
   assert(page.includes('href="/styles.css"') && page.includes('/assets/images/sowgo-logo.png'));
 }
 
-for (const buildContext of ['deploy-preview', 'branch-deploy']) assert.equal(previewRedirects(text, buildContext), text);
+const preview = previewRedirects(text, 'deploy-preview');
+assert.equal(previewRedirects(text, 'branch-deploy'), preview);
+assert(!preview.includes('championlifefwb.com'));
+for (const from of attendeeRoutes) assert(preview.includes(`${from}  /minden/attendee-info/  302!`));
+for (const from of resourceRoutes) assert(preview.includes(`${from}  /next-steps/  302!`));
 for (const buildContext of ['production', 'dev', '', undefined]) assert.throws(() => previewRedirects(text, buildContext));
-assert.throws(() => previewRedirects(text.replaceAll('/minden/attendee-info/', 'https://example.org/register'), 'deploy-preview'));
-assert.throws(() => previewRedirects(text.replaceAll('/next-steps/', 'https://championlifefwb.com/huntsville/'), 'deploy-preview'));
+assert.throws(() => previewRedirects(text.replaceAll(familyDestination, 'https://example.org/register'), 'deploy-preview'));
+assert.throws(() => previewRedirects(text.replace(familyDestination, 'https://championlifefwb.com/minden-serve'), 'deploy-preview'));
 assert.throws(() => previewRedirects(text.replace(/^\/registration\/\s.*$/m, ''), 'deploy-preview'));
-assert.throws(() => previewRedirects(text + '\n/register /minden/attendee-info/ 302!\n', 'deploy-preview'));
+assert.throws(() => previewRedirects(text + `\n/register ${familyDestination} 302!\n`, 'deploy-preview'));
 
 const fixture = await mkdtemp(resolve(tmpdir(), 'sowgo-router-preview-'));
 try {
@@ -59,7 +59,7 @@ try {
   const unsafeSourceFixture = 'window.CHAMPION_LIFE_SUPABASE = {previewSafetyFixture: true};\n';
   await writeFile(resolve(fixture, 'public/assets/js/supabase-config.js'), unsafeSourceFixture);
   await buildPreview(fixture, 'deploy-preview');
-  assert.equal(await readFile(resolve(fixture, 'preview-public/_redirects'), 'utf8'), text);
+  assert.equal(await readFile(resolve(fixture, 'preview-public/_redirects'), 'utf8'), preview);
   assert.match(await readFile(resolve(fixture, 'preview-public/assets/js/supabase-config.js'), 'utf8'), /window\.CHAMPION_LIFE_SUPABASE = null;/);
   assert.equal(await readFile(resolve(fixture, 'public/assets/js/supabase-config.js'), 'utf8'), unsafeSourceFixture);
   for (const path of ['minden/attendee-info/index.html', 'next-steps/index.html', 'register/index.html', 'registration-thank-you/index.html']) {
@@ -69,4 +69,4 @@ try {
   await rm(fixture, {recursive: true, force: true});
 }
 assert.equal(readFileSync(new URL('_redirects', publicRoot), 'utf8'), text);
-console.log('PASS six temporary holding routes; separate attendee/resources journeys; no collection; exact approved resource links; preview partner intake disabled; historical forms and source preserved; invalid/production contexts rejected');
+console.log('PASS six temporary Minden family registration routes; holding pages and disabled partner intake in preview; separate volunteer link preserved; invalid/production contexts rejected');
