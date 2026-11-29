@@ -23,7 +23,12 @@ Use the [city setup runbook](OUTREACH-SETUP-RUNBOOK.md) for the management and a
 The canonical campaign was created November 17 at 19:03:20 UTC.
 The live database confirmed the staging result. The same read confirmed Huntsville
 registration_open, campaign revision 3, enabled attendee settings revision 2, and
-four active assignments. [Minden owner-confirmed event source](https://github.com/eaglevisiondigital/championlife/blob/codex/minden-complete-20261113/docs/MINDEN-FAMILY-FUN-DAY-RELEASE.md).
+four active assignments. A rollback-only repeat of the stage returned Minden
+campaign revision 2, settings revision 1 and one staging audit event.
+The empty assignment manifest ran without grants in a rollback-only transaction.
+The open action rejected the incomplete manifest before activation.
+Four redirect assertions covered all six paths, idempotence, and rejection of
+missing or duplicate rules. [Minden owner-confirmed event source](https://github.com/eaglevisiondigital/championlife/blob/codex/minden-complete-20261113/docs/MINDEN-FAMILY-FUN-DAY-RELEASE.md).
 
 | Checklist item | Result | Evidence |
 | --- | --- | --- |
@@ -38,6 +43,12 @@ The native handler is `/outreach-register.html?campaign=minden-2026`. Its
 family header uses the venue name as the local church name. Victory Park is
 the venue. The current form also uses a Huntsville-only branch for guardian
 and prize handling. Correct the event's family profile before public acceptance.
+
+Two current verified SowGo organization campaign administrator records have
+the account alias Dave. Both have current staff assignments. One has
+organization-wide staff management and registrations view. These records
+are organization administration, so they do not supply Minden-only operators
+for reciprocal isolation checks.
 
 ## Terms file inventory
 
