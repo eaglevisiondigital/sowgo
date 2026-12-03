@@ -10,9 +10,11 @@ const city = JSON.parse(readFileSync(manifestPath, 'utf8'));
 for (const field of ['organization', 'code', 'slug', 'name', 'city', 'stateProvince', 'country', 'timezone', 'eventStart', 'eventEnd', 'registrationStart']) {
   if (typeof city[field] !== 'string' || !city[field].trim()) throw new Error('Missing city field ' + field);
 }
-const url = new URL(city.familyUrl);
-if (url.protocol !== 'https:' || url.toString() === city.volunteerUrl || /[\s#]/.test(url.toString())) {
-  throw new Error('A distinct HTTPS family registration URL is required.');
+const familyUrl = new URL('https://championlifefwb.com/outreach-register.html');
+if (!/^[a-z0-9][a-z0-9-]{2,79}$/.test(city.slug)) throw new Error('Invalid public campaign slug.');
+familyUrl.searchParams.set('campaign', city.slug);
+if (city.familyUrl !== familyUrl.href || city.volunteerUrl === familyUrl.href) {
+  throw new Error('The family registration URL must use the exact campaign slug on the native registration route.');
 }
 const goPath = city.goPath;
 if (goPath !== undefined && (typeof goPath !== 'string' || !/^\/[a-z0-9-]+\/$/.test(goPath))) {
@@ -21,10 +23,10 @@ if (goPath !== undefined && (typeof goPath !== 'string' || !/^\/[a-z0-9-]+\/$/.t
 if (action === 'redirects') {
   if (!evidencePath) throw new Error('Visitor acceptance evidence is required before generating redirects.');
   const evidence = JSON.parse(readFileSync(evidencePath, 'utf8'));
-  if (evidence.familyUrl !== url.toString() || !evidence.accepted || !evidence.confirmation || !evidence.relationshipReference || evidence.accountsCreated !== 0) {
+  if (evidence.familyUrl !== familyUrl.href || !evidence.accepted || !evidence.confirmation || !evidence.relationshipReference || evidence.accountsCreated !== 0) {
     throw new Error('Evidence must show confirmation and a campaign relationship with zero accounts created.');
   }
-  process.stdout.write(retarget(readFileSync(new URL('../../public/_redirects', import.meta.url), 'utf8'), url.toString(), goPath));
+  process.stdout.write(retarget(readFileSync(new URL('../../public/_redirects', import.meta.url), 'utf8'), familyUrl.href, goPath));
 } else {
   const file = new URL('./' + action + '.sql', import.meta.url);
   const input = "convert_from(decode('" + Buffer.from(JSON.stringify(city)).toString('hex') + "', 'hex'), 'UTF8')";

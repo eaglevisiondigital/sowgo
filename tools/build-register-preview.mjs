@@ -28,10 +28,15 @@ export function previewRedirects(source, context) {
 export async function buildPreview(root, context) {
   const source = await readFile(resolve(root, 'public/_redirects'), 'utf8');
   const redirects = previewRedirects(source, context);
+  const sourcePage = 'minden/index.html';
+  const page = await readFile(resolve(root, 'public', sourcePage), 'utf8');
+  const familyLink = `href="${familyUrl}"`;
+  if (page.split(familyLink).length !== 2) throw Error('Expected one Minden family registration link');
   const output = resolve(root, 'preview-public');
   await rm(output, {recursive:true, force:true});
   await cp(resolve(root, 'public'), output, {recursive:true});
   await writeFile(resolve(output, '_redirects'), redirects);
+  await writeFile(resolve(output, sourcePage), page.replace(familyLink, 'href="/minden/attendee-info/"'));
   await writeFile(resolve(output, 'assets/js/supabase-config.js'), '// Preview intake is always disabled; no production settings are read.\nwindow.CHAMPION_LIFE_SUPABASE = null;\n');
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
