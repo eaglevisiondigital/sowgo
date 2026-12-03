@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {cp, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
 import {previewRedirects, buildPreview} from './build-register-preview.mjs';
 import {retarget} from './city-lifecycle/redirects.mjs';
@@ -43,7 +45,16 @@ assert(attendee.includes('Attendee registration is not open on this page.'));
 assert(attendee.includes(`href="${minden.signup}"`));
 assert.equal(minden.signup, 'https://championlifefwb.com/minden-serve');
 assert(attendee.includes('do not register you as an attendee'));
-assert(landing.includes('href="/register"'));
+assert.equal(minden.page, '/minden/');
+assert(landing.includes(minden.venue));
+assert(landing.includes(`href="${familyUrl}"`));
+assert(!landing.includes('href="/register"'));
+const nextFamilyUrl = 'https://championlifefwb.com/outreach-register.html?campaign=synthetic-next-city';
+const nextRules = routeRows(retarget(text, nextFamilyUrl));
+assert(nextRules.filter(([from]) => attendeeRoutes.includes(from)).every(([, destination]) => destination === nextFamilyUrl));
+assert.deepEqual(nextRules.filter(([from]) => resourceRoutes.includes(from)), rules.filter(([from]) => resourceRoutes.includes(from)));
+assert(routeRows(retarget(text, nextFamilyUrl, '/next-steps/')).filter(([from]) => resourceRoutes.includes(from)).every(([, destination]) => destination === '/next-steps/'));
+assert(landing.includes(`href="${familyUrl}"`) && !landing.includes(nextFamilyUrl));
 assert(landing.includes(`href="${minden.signup}"`));
 assert(landing.includes('Living Word Church of Minden'));
 assert(resources.includes(`href="${config.discipleshipUrl}"`));
@@ -73,11 +84,26 @@ try {
   await cp(publicRoot, resolve(fixture, 'public'), {recursive: true});
   const unsafeSourceFixture = 'window.CHAMPION_LIFE_SUPABASE = {previewSafetyFixture: true};\n';
   await writeFile(resolve(fixture, 'public/assets/js/supabase-config.js'), unsafeSourceFixture);
+  const manifest = JSON.parse(readFileSync(new URL('../config/outreach/minden-2026.json', import.meta.url), 'utf8'));
+  const manifestPath = resolve(fixture, 'manifest.json');
+  const manage = fileURLToPath(new URL('./city-lifecycle/manage.mjs', import.meta.url));
+  await writeFile(manifestPath, JSON.stringify(manifest));
+  assert.equal(spawnSync(process.execPath, [manage, 'stage', manifestPath]).status, 0);
+  for (const wrongLink of [nextFamilyUrl, 'https://example.org/outreach-register.html?campaign=minden-2026', familyUrl + '&campaign=other']) {
+    await writeFile(manifestPath, JSON.stringify({...manifest, familyUrl: wrongLink}));
+    const rejected = spawnSync(process.execPath, [manage, 'stage', manifestPath], {encoding: 'utf8'});
+    assert.equal(rejected.status, 1);
+    assert.match(rejected.stderr, /exact campaign slug/);
+  }
   await buildPreview(fixture, 'deploy-preview');
   assert.equal(await readFile(resolve(fixture, 'preview-public/_redirects'), 'utf8'), preview);
   assert.match(await readFile(resolve(fixture, 'preview-public/assets/js/supabase-config.js'), 'utf8'), /window\.CHAMPION_LIFE_SUPABASE = null;/);
   assert.equal(await readFile(resolve(fixture, 'public/assets/js/supabase-config.js'), 'utf8'), unsafeSourceFixture);
-  for (const path of ['minden/index.html', 'minden/event.css', 'minden/attendee-info/index.html', 'next-steps/index.html', 'register/index.html', 'registration-thank-you/index.html']) {
+  const previewLanding = await readFile(resolve(fixture, 'preview-public/minden/index.html'), 'utf8');
+  assert.equal(previewLanding, landing.replace(`href="${familyUrl}"`, 'href="/minden/attendee-info/"'));
+  assert(!previewLanding.includes(familyUrl));
+  assert.equal(await readFile(resolve(fixture, 'public/minden/index.html'), 'utf8'), landing);
+  for (const path of ['minden/event.css', 'minden/attendee-info/index.html', 'next-steps/index.html', 'register/index.html', 'registration-thank-you/index.html']) {
     assert.equal(await readFile(resolve(fixture, 'preview-public', path), 'utf8'), readFileSync(new URL(path, publicRoot), 'utf8'));
   }
 } finally {

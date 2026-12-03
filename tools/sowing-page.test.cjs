@@ -22,11 +22,16 @@ for(const event of home.window.SOWGO_CONFIG.events){
 }
 home.window.document.querySelector('[data-open-schedule]').click();
 check(home.window.document.querySelectorAll('.schedule-row a[href^="/sow/"]').length===15,'full schedule uses same internal destination');
+check(home.window.document.querySelector('[data-event-id="minden-2026"] a.event-detail-link').getAttribute('href')==='/minden/','Minden event card opens its campaign page');
+const mindenSchedule=home.window.document.querySelector('#schedule-minden-2026');
+check(mindenSchedule.querySelector('a.event-detail-link').getAttribute('href')==='/minden/'&&mindenSchedule.textContent.includes('Victory Park, Park Highway, Minden, LA 71055'),'Minden schedule row links to its campaign page and shows its approved venue');
 check(!home.window.document.querySelector('#sow-dialog'),'old external giving modal removed');
 check(!read('public/site.js').includes('data-sow-event'),'no modal interception prevents normal sow navigation');
 for(const element of home.window.document.querySelectorAll('a'))check(!element.href.includes('outreach-giving'),'no Champion Life giving link remains');
 const oldConfig={};require('node:vm').runInNewContext(execFileSync('git',['show',base+':public/site-data.js'],{cwd:root,encoding:'utf8'}),{window:oldConfig});
-const current=JSON.parse(JSON.stringify(home.window.SOWGO_CONFIG));const original=JSON.parse(JSON.stringify(oldConfig.SOWGO_CONFIG));delete current.sowUrl;delete original.sowUrl;delete current.partnerUrl;delete original.partnerUrl;assert.deepEqual(current,original);checks++;
+const current=JSON.parse(JSON.stringify(home.window.SOWGO_CONFIG));const original=JSON.parse(JSON.stringify(oldConfig.SOWGO_CONFIG));delete current.sowUrl;delete original.sowUrl;delete current.partnerUrl;delete original.partnerUrl;
+const mindenConfig=current.events.find(event=>event.id==='minden-2026');
+delete mindenConfig.page;delete mindenConfig.venue;assert.deepEqual(current,original);checks++;
 check(home.window.SOWGO_CONFIG.partnerUrl==='/partner/','partnership remains on SowGo');
 check(home.window.document.querySelectorAll('a[href="/partner/"]').length===5,'all partnership CTAs use the same-site form');
 check(!home.window.document.querySelector('a[href="/partner/"][target="_blank"]'),'same-site partnership has normal navigation');
