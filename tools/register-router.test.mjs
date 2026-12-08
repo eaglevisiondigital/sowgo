@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {runInNewContext} from 'node:vm';
 import {previewRedirects, buildPreview} from './build-register-preview.mjs';
+import {buildPartnerSite} from './build-partner-site.mjs';
 import {retarget} from './city-lifecycle/redirects.mjs';
 
 const publicRoot = new URL('../public/', import.meta.url);
@@ -32,6 +33,7 @@ assert(svg.includes('<svg') && svg.includes('<path'));
 
 const attendee = readFileSync(new URL('minden/attendee-info/index.html', publicRoot), 'utf8');
 const landing = readFileSync(new URL('minden/index.html', publicRoot), 'utf8');
+const manifest = JSON.parse(readFileSync(new URL('../config/outreach/minden-2026.json', import.meta.url), 'utf8'));
 const resources = readFileSync(new URL('next-steps/index.html', publicRoot), 'utf8');
 const context = {window: {}};
 runInNewContext(readFileSync(new URL('site-data.js', publicRoot), 'utf8'), context);
@@ -45,7 +47,9 @@ assert.equal(minden.signup, 'https://championlifefwb.com/minden-serve');
 assert(attendee.includes('do not register you as an attendee'));
 assert(landing.includes('href="/register"'));
 assert(landing.includes(`href="${minden.signup}"`));
-assert(landing.includes('Living Word Church of Minden'));
+assert(landing.includes('Hosted by Champion Life + Living Word Minden'));
+assert(landing.includes(`<time datetime="${manifest.registrationStart}">11:30 a.m. CST</time>`));
+assert.equal(manifest.registration.event_profile.on_site_registration_at, manifest.registrationStart);
 assert(resources.includes(`href="${config.discipleshipUrl}"`));
 assert(resources.includes(`href="${config.prayerUrl}"`));
 for (const page of [attendee, resources]) {
@@ -73,10 +77,15 @@ try {
   await cp(publicRoot, resolve(fixture, 'public'), {recursive: true});
   const unsafeSourceFixture = 'window.CHAMPION_LIFE_SUPABASE = {previewSafetyFixture: true};\n';
   await writeFile(resolve(fixture, 'public/assets/js/supabase-config.js'), unsafeSourceFixture);
+  const {output} = await buildPartnerSite(fixture, {CONTEXT: 'production', OUTREACH_PUBLIC_SITE_KEY: '0xSYNTHETIC_NOT_A_REAL_KEY'});
+  const productionFallback = await readFile(resolve(output, 'register/index.html'), 'utf8');
+  assert(productionFallback.includes(`href="${familyUrl}"`));
+  assert(!/Cornerstone|<form\b/i.test(productionFallback));
   await buildPreview(fixture, 'deploy-preview');
   assert.equal(await readFile(resolve(fixture, 'preview-public/_redirects'), 'utf8'), preview);
   assert.match(await readFile(resolve(fixture, 'preview-public/assets/js/supabase-config.js'), 'utf8'), /window\.CHAMPION_LIFE_SUPABASE = null;/);
   assert.equal(await readFile(resolve(fixture, 'public/assets/js/supabase-config.js'), 'utf8'), unsafeSourceFixture);
+  assert((await readFile(resolve(fixture, 'preview-public/register/index.html'), 'utf8')).includes('href="/minden/attendee-info/"'));
   for (const path of ['minden/index.html', 'minden/event.css', 'minden/attendee-info/index.html', 'next-steps/index.html', 'register/index.html', 'registration-thank-you/index.html']) {
     assert.equal(await readFile(resolve(fixture, 'preview-public', path), 'utf8'), readFileSync(new URL(path, publicRoot), 'utf8'));
   }
@@ -84,4 +93,4 @@ try {
   await rm(fixture, {recursive: true, force: true});
 }
 assert.equal(readFileSync(new URL('_redirects', publicRoot), 'utf8'), text);
-console.log('PASS six temporary production QR routes, split Minden family and city destinations, holding preregistration in preview, separate volunteer link, and preserved historical pages');
+console.log('PASS production QR routes, Minden registration fallback, isolated preview, and separate volunteer link');

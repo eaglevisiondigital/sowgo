@@ -10,7 +10,7 @@
   "venue": {"name": "Victory Park", "address": "Park Highway, Minden, LA 71055"},
   "eventStart": "2026-12-19T12:00:00-06:00",
   "eventEnd": "2026-12-19T14:00:00-06:00",
-  "registrationStart": "2026-12-19T11:00:00-06:00",
+  "registrationStart": "2026-12-19T11:30:00-06:00",
   "familyUrl": "https://championlifefwb.com/outreach-register.html?campaign=minden-2026",
   "volunteerUrl": "https://championlifefwb.com/minden-serve",
   "goPath": "/minden/",
@@ -21,9 +21,9 @@
     "waiver_required": true,
     "event_profile": {
       "public_name": "FAMILY FUN DAY",
-      "on_site_registration_at": "2026-12-19T11:00:00-06:00",
-      "confirmation_message": "Thank you for pre-registering your household for Minden Family Fun Day on Saturday, December 19, at Victory Park. On-site registration opens at 11:00 AM CST; the event runs noon–2:00 PM.",
-      "highlights": "Saturday, December 19 · Registration 11 AM · Family Fun Day noon–2 PM · 100 Bicycles Being Given Away"
+      "on_site_registration_at": "2026-12-19T11:30:00-06:00",
+      "confirmation_message": "Thank you for pre-registering your household for Minden Family Fun Day on Saturday, December 19, at Victory Park. On-site registration opens at 11:30 AM CST. The event runs noon–2:00 PM CST.",
+      "highlights": "Saturday, December 19 · Registration 11:30 AM CST · Family Fun Day noon–2 PM CST · 100 Bicycles Being Given Away"
     }
   },
   "assignments": []

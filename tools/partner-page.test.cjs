@@ -36,7 +36,8 @@ const required=['first-name','last-name','email','address-line-1','address-line-
   for(const env of [{CONTEXT:'deploy-preview',OUTREACH_PUBLIC_SITE_KEY:'0x4AAAAAASyntheticSiteKeyValue'},{CONTEXT:'production'},{CONTEXT:'production',OUTREACH_PUBLIC_SITE_KEY:'1x00000000000000000000AA'}])await assert.rejects(()=>buildPartnerSite(temp,env));checks+=3;
   const {output}=await buildPartnerSite(temp,{CONTEXT:'production',OUTREACH_PUBLIC_SITE_KEY:'0x4AAAAAASyntheticSiteKeyValue'}),sandbox={window:{}};runInNewContext(readFileSync(join(output,'assets/js/supabase-config.js'),'utf8'),sandbox);check(sandbox.window.CHAMPION_LIFE_SUPABASE.outreachSiteKey==='0x4AAAAAASyntheticSiteKeyValue','public site key supplied only by production environment');check(sandbox.window.CHAMPION_LIFE_SUPABASE.url==='https://exdocjbmylgxssanymjk.supabase.co','existing shared production service');
   function files(dir,prefix=''){return readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(join(dir,e.name),prefix+e.name+'/'):[prefix+e.name]);}
-  for(const name of files(join(temp,'public')))if(name!=='assets/js/supabase-config.js'){assert.deepEqual(readFileSync(join(output,name)),readFileSync(join(temp,'public',name)));checks++;}
+  const generatedFiles=['assets/js/supabase-config.js','register/index.html'];
+  for(const name of files(join(temp,'public')))if(!generatedFiles.includes(name)){assert.deepEqual(readFileSync(join(output,name)),readFileSync(join(temp,'public',name)));checks++;}
   await buildPreview(temp,'deploy-preview');const preview={window:{}};runInNewContext(readFileSync(join(temp,'preview-public/assets/js/supabase-config.js'),'utf8'),preview);check(preview.window.CHAMPION_LIFE_SUPABASE===null,'preview cannot write to production');
  }finally{rmSync(temp,{recursive:true,force:true});}
  console.log('PASS '+checks+' SowGo standalone branding, fields, outcomes, duplicate, compiler and preview-boundary checks');

@@ -4,112 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>City Hangout Registration | SowGo</title>
-  <link rel="stylesheet" href="/register/register.css">
+  <title>Household Preregistration | SowGo</title>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/minden/event.css">
 </head>
 <body>
-  <main class="shell">
-    <section class="hero" aria-labelledby="page-title">
-      <img class="logo" src="/assets/images/sowgo-logo-light.png" alt="SowGo">
-      <div><span class="eyebrow">FREE FAMILY FUN</span></div>
-      <h1 id="page-title">Event Registration</h1>
-      <p class="hero-copy">Bring the whole family for a fun day with music, games, inflatables, giveaways, free bicycles, and free tablets.</p>
-      <p class="hosted">Hosted by Champion Life Church + Cornerstone Word of Life Church</p>
-      <div class="details">
-        <div><strong>Saturday, October 24, 2026</strong></div>
-        <div><strong>Registration opens 1:00 PM</strong></div>
-        <div>Event: 2:00 PM – 4:00 PM</div>
-        <div>Cornerstone Word of Life Church</div>
-        <div class="full">3783 Sullivan St, Madison, AL 35758</div>
-      </div>
-    </section>
-
-    <form name="huntsville-city-hangout-registration" method="POST" action="/registration-thank-you" data-netlify="true" netlify-honeypot="bot-field">
-      <input type="hidden" name="form-name" value="huntsville-city-hangout-registration">
-      <input type="hidden" name="campaign" value="huntsville-2026">
-      <input type="hidden" name="source" value="sowgo.org/register">
-      <input type="hidden" name="subject" value="New City Hangout Registration %{submissionId}">
-      <p class="bot"><label>Do not fill this out: <input name="bot-field"></label></p>
-
-      <section class="card">
-        <h2>1. Your Information</h2>
-        <p class="hint">Please register your household once. Fields marked <span class="required">*</span> are required.</p>
-        <div class="grid">
-          <label>First Name <span class="required">*</span><input name="first_name" autocomplete="given-name" required></label>
-          <label>Last Name <span class="required">*</span><input name="last_name" autocomplete="family-name" required></label>
-          <label>Phone Number <span class="required">*</span><input type="tel" name="phone" autocomplete="tel" required></label>
-          <label>Email <span class="required">*</span><input type="email" name="email" autocomplete="email" required></label>
-          <label class="full">Street Address <span class="required">*</span><input name="street_address" autocomplete="street-address" required></label>
-          <label class="full">Address Line 2<input name="address_line_2"></label>
-          <label>City <span class="required">*</span><input name="city" autocomplete="address-level2" required></label>
-          <label>State <span class="required">*</span><input name="state" value="AL" autocomplete="address-level1" required></label>
-          <label>ZIP Code <span class="required">*</span><input name="zip" inputmode="numeric" autocomplete="postal-code" required></label>
-          <label>Emergency Telephone # <span class="required">*</span><input type="tel" name="emergency_phone" required></label>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>2. Who Is Coming?</h2>
-        <p class="hint">Please use one registration and one waiver per family.</p>
-        <div class="grid">
-          <label>Number of Adults Attending (18+) <span class="required">*</span><input type="number" name="adults" min="1" max="20" value="1" required></label>
-          <label>Number of Kids Attending (17 and under) <span class="required">*</span><input type="number" name="kids" min="0" max="30" value="0" required></label>
-          <label class="full">Minor Names<textarea name="minor_names" placeholder="List the names of children attending."></textarea></label>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>3. Release & Waiver</h2>
-        <p class="hint"><strong>PLEASE USE ONE WAIVER PER FAMILY</strong></p>
-        <div class="legal" tabindex="0">Outreach Event (“Activity”) October 24, 2026
-
-RELEASE OF CLAIMS AND HOLD HARMLESS AGREEMENT
-
-I, the Individual or Head of Household identified on this registration, hereby affirm and agree that I am legally competent to sign and release; that I have fully informed myself to this agreement by reading it before signing; and that I have fully informed myself of the details and risks of the Activity prior to signing this release.
-
-I agree, individually and on behalf of any Minor indicated on this registration, to release and to hold harmless Champion Life (Living Faith Christian Center, Inc.) in Fort Walton Beach, FL and Cornerstone Word of Life Church in Madison, AL, their agents, officers, directors, and employees (collectively referred to as “the Ministry”) from liability for my own and/or Minor’s injury, death, or damages to or loss of my own and/or Minor’s personal property, resulting directly or indirectly from my own and/or his/her participation in the Activity and agree to indemnify the Ministry from any liability assessed against the Ministry as a direct or indirect result of my own and/or Minor’s participation in the Activity.
-
-This release includes all risks and liabilities connected with the Activity, whether foreseen or unforeseen.
-
-I affirm that I am the parent/legal guardian of every minor listed on this registration or otherwise have legal authority to sign for them.</div>
-        <label class="check"><input type="checkbox" name="waiver_acknowledged" value="yes" required><span>I have read and acknowledge the Release of Claims and Hold Harmless Agreement for myself and the minors listed above. <span class="required">*</span></span></label>
-      </section>
-
-      <section class="card">
-        <h2>4. Media Release</h2>
-        <div class="legal" tabindex="0">I give my permission for Champion Life (Living Faith Christian Center, Inc.) in Fort Walton Beach, FL and Cornerstone Word of Life Church in Madison, AL to use any photos and/or video taken of me, my child (children), or my family in their publications, whether print or digital, including but not limited to social media. I release my right to any kind of remuneration from said photos and/or video.</div>
-        <label class="check"><input type="checkbox" name="media_release" value="yes" required><span>I give permission under the media release above. <span class="required">*</span></span></label>
-        <div class="grid media-initials">
-          <label>Media Release Initials <span class="required">*</span><input name="media_initials" maxlength="20" required></label>
-        </div>
-      </section>
-
-      <section class="card">
-        <h2>5. Signature</h2>
-        <p class="hint">Typing your legal name below serves as your electronic signature for this registration and waiver.</p>
-        <div class="grid">
-          <label class="full">Head of Household / Legal Signature <span class="required">*</span><input name="legal_signature" required></label>
-          <label>Signer Relationship <span class="required">*</span>
-            <select name="signer_relationship" required>
-              <option value="">Choose one</option>
-              <option>Self</option>
-              <option>Parent</option>
-              <option>Legal Guardian</option>
-              <option>Authorized Adult</option>
-            </select>
-          </label>
-          <label>Date <span class="required">*</span><input type="date" name="signature_date" required></label>
-        </div>
-        <label class="check"><input type="checkbox" name="signature_authority" value="yes" required><span>I am an adult with authority to sign for myself and each minor listed on this registration. <span class="required">*</span></span></label>
-      </section>
-
-      <section class="card">
-        <button type="submit">Complete Registration</button>
-        <p class="free-note">ALL FREE. Don’t bring your money, it won’t be accepted!</p>
-      </section>
-    </form>
-
-    <footer>God’s love compels us to sow and to go. · SowGo</footer>
+  <main class="container event-page">
+    <a href="/" aria-label="SowGo home"><img class="event-logo" src="/assets/images/sowgo-logo.png" alt="SowGo"></a>
+    <h1>Household Preregistration</h1>
+    <div class="actions"><a class="button button-primary" href="/minden/attendee-info/">Continue to preregistration</a></div>
   </main>
 </body>
 </html>
