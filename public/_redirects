@@ -1,6 +1,6 @@
 # Keep the printed QR addresses unchanged. Temporary redirects can be retargeted.
-/go             https://championlifefwb.com/decision-card.html    302!
-/go/            https://championlifefwb.com/decision-card.html    302!
+/go             https://championlifefwb.com/minden/    302!
+/go/            https://championlifefwb.com/minden/    302!
 /register       https://championlifefwb.com/outreach-register.html?campaign=minden-2026    302!
 /register/      https://championlifefwb.com/outreach-register.html?campaign=minden-2026    302!
 /registration   https://championlifefwb.com/outreach-register.html?campaign=minden-2026    302!
