@@ -8,6 +8,10 @@
   const isPast = event => Boolean(event.end && event.end < today);
   const allowedSignup = (value,event) => {try {const u=new URL(value);return (u.protocol==='https:' && u.hostname==='form.jotform.com') || (event.id==='minden-2026' && u.href==='https://championlifefwb.com/minden-serve');}catch{return false;}};
   function signupAction(event) {
+    // The household registration window is independent of the Minden event date.
+    if (event.id === 'minden-2026' && event.status === 'open' && isPast(event)) {
+      return `<a class="button button-primary" href="/minden/">Family Registration ${arrow}</a>`;
+    }
     if (isPast(event) || event.status === 'closed') return '<span class="button signup-unavailable">Registration Closed</span>';
     if (event.status === 'open' && allowedSignup(event.signup,event)) return `<a class="button button-primary" href="${escapeHTML(event.signup)}" target="_blank" rel="noopener noreferrer">${event.id==='minden-2026'?'Apply to Serve':'Team Sign Up'} ${arrow}</a>`;
     return '<span class="button signup-unavailable">Registration Details Soon</span>';
