@@ -3,7 +3,10 @@ import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 
 const familyUrl = 'https://championlifefwb.com/outreach-register.html?campaign=minden-2026';
+const decisionUrl = 'https://championlifefwb.com/minden/';
 const holdingRoutes = Object.freeze({
+  '/go': '/minden/',
+  '/go/': '/minden/',
   '/register': '/minden/attendee-info/',
   '/register/': '/minden/attendee-info/',
   '/registration': '/minden/attendee-info/',
@@ -13,8 +16,11 @@ export function previewRedirects(source, context) {
   if (!['deploy-preview', 'branch-deploy'].includes(context)) throw Error('Preview context required');
   const lines = source.split(/\r?\n/);
   const rules = lines.map(line => line.trim()).filter(line => line && !line.startsWith('#')).map(line => line.split(/\s+/));
-  const destinations = {'/go': '/minden/', '/go/': '/minden/'};
-  for (const from of Object.keys(holdingRoutes)) destinations[from] = familyUrl;
+  const destinations = {
+    '/go': decisionUrl, '/go/': decisionUrl,
+    '/register': familyUrl, '/register/': familyUrl,
+    '/registration': familyUrl, '/registration/': familyUrl
+  };
   for (const [from, destination] of Object.entries(destinations)) {
     const matches = rules.filter(rule => rule[0] === from);
     if (matches.length !== 1 || matches[0].length !== 3 || matches[0][1] !== destination || matches[0][2] !== '302!') throw Error(`Unexpected or missing outreach route: ${from}`);

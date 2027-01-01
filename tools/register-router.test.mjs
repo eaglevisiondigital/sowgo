@@ -13,9 +13,10 @@ const text = readFileSync(new URL('_redirects', publicRoot), 'utf8');
 const rules = text.split('\n').filter(line => line.trim() && !line.trim().startsWith('#')).map(line => line.trim().split(/\s+/));
 const attendeeRoutes = ['/register', '/register/', '/registration', '/registration/'];
 const resourceRoutes = ['/go', '/go/'];
+const decisionUrl = 'https://championlifefwb.com/minden/';
 const familyUrl = 'https://championlifefwb.com/outreach-register.html?campaign=minden-2026';
 const routeRows = source => source.split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#')).map(line => line.split(/\s+/));
-assert.deepEqual(routeRows(retarget(text, familyUrl, '/minden/')), rules);
+assert.deepEqual(routeRows(retarget(text, familyUrl, decisionUrl)), rules);
 for (const from of attendeeRoutes) {
   const matches = rules.filter(rule => rule[0] === from);
   assert.equal(matches.length, 1);
@@ -24,7 +25,7 @@ for (const from of attendeeRoutes) {
 for (const from of resourceRoutes) {
   const matches = rules.filter(rule => rule[0] === from);
   assert.equal(matches.length, 1);
-  assert.deepEqual(matches[0], [from, '/minden/', '302!']);
+  assert.deepEqual(matches[0], [from, decisionUrl, '302!']);
 }
 assert.equal(rules.length, 6);
 assert(!text.includes('301') && !text.includes('*'));
@@ -61,6 +62,7 @@ for (const page of [attendee, resources]) {
 const preview = previewRedirects(text, 'deploy-preview');
 assert.equal(previewRedirects(text, 'branch-deploy'), preview);
 assert(!preview.includes(familyUrl));
+assert(!preview.includes(decisionUrl));
 for (const path of attendeeRoutes) assert(preview.includes(`${path}  /minden/attendee-info/  302!`));
 for (const path of resourceRoutes) {
   const route = preview.split('\n').map(line => line.trim().split(/\s+/)).find(parts => parts[0] === path);
@@ -68,7 +70,7 @@ for (const path of resourceRoutes) {
 }
 for (const buildContext of ['production', 'dev', '', undefined]) assert.throws(() => previewRedirects(text, buildContext));
 assert.throws(() => previewRedirects(text.replaceAll(familyUrl, 'https://example.org/register'), 'deploy-preview'));
-assert.throws(() => previewRedirects(text.replaceAll('/minden/', 'https://championlifefwb.com/huntsville/'), 'deploy-preview'));
+assert.throws(() => previewRedirects(text.replaceAll(decisionUrl, 'https://championlifefwb.com/huntsville/'), 'deploy-preview'));
 assert.throws(() => previewRedirects(text.replace(/^\/registration\/\s.*$/m, ''), 'deploy-preview'));
 assert.throws(() => previewRedirects(text + '\n/register /minden/attendee-info/ 302!\n', 'deploy-preview'));
 
