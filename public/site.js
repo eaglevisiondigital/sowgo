@@ -9,6 +9,9 @@
   const allowedSignup = (value,event) => {try {const u=new URL(value);return (u.protocol==='https:' && u.hostname==='form.jotform.com') || (event.id==='minden-2026' && u.href==='https://championlifefwb.com/minden-serve');}catch{return false;}};
   function signupAction(event) {
     if (isPast(event) || event.status === 'closed') return '<span class="button signup-unavailable">Registration Closed</span>';
+    if (event.id === 'st-thomas-2027' && event.status === 'open' && event.signup === 'https://championlifefwb.com/st-thomas/') {
+      return `<a class="button button-primary" href="${escapeHTML(event.signup)}">Sign Up · $200 Deposit ${arrow}</a>`;
+    }
     if (event.status === 'open' && allowedSignup(event.signup,event)) return `<a class="button button-primary" href="${escapeHTML(event.signup)}" target="_blank" rel="noopener noreferrer">${event.id==='minden-2026'?'Apply to Serve':'Team Sign Up'} ${arrow}</a>`;
     return '<span class="button signup-unavailable">Registration Details Soon</span>';
   }
